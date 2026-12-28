@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skyline — чат друзей, где всегда весело</title>
+<meta name="description" content="Skyline — приложение для общения с друзьями: серверы и каналы, личные сообщения, бесплатные звонки с видео и демонстрацией экрана, опросы и реакции. Скачайте для Windows.">
+<style>
+  :root{
+    --bg1:#070d24; --bg2:#101737; --panel:#1B263B; --panel2:#141d30;
+    --accent:#2E86DE; --accent2:#4FA3F7; --grad1:#1E3A8A; --grad2:#2563EB;
+    --text:#E6F1FF; --muted:#9db4d4; --muted2:#8DA9C4;
+    --green:#23a55a; --red:#f04747; --gold:#f5c542;
+    --radius:18px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    color:var(--text); overflow-x:hidden; line-height:1.5;
+    background:
+      radial-gradient(1.5px 1.5px at 12% 22%, rgba(255,255,255,.7), transparent 60%),
+      radial-gradient(1px 1px at 28% 8%, rgba(255,255,255,.6), transparent 60%),
+      radial-gradient(2px 2px at 44% 30%, rgba(255,255,255,.35), transparent 60%),
+      radial-gradient(1px 1px at 61% 14%, rgba(255,255,255,.65), transparent 60%),
+      radial-gradient(1.5px 1.5px at 78% 26%, rgba(255,255,255,.5), transparent 60%),
+      radial-gradient(1px 1px at 88% 9%, rgba(255,255,255,.7), transparent 60%),
+      radial-gradient(1px 1px at 6% 58%, rgba(255,255,255,.45), transparent 60%),
+      radial-gradient(1.5px 1.5px at 93% 52%, rgba(255,255,255,.4), transparent 60%),
+      radial-gradient(1px 1px at 35% 74%, rgba(255,255,255,.5), transparent 60%),
+      radial-gradient(1px 1px at 69% 82%, rgba(255,255,255,.55), transparent 60%),
+      radial-gradient(closest-side at 85% -10%, rgba(47,90,220,.35), transparent 70%),
+      radial-gradient(closest-side at -10% 30%, rgba(80,40,180,.28), transparent 70%),
+      linear-gradient(180deg,#0a1030 0%, #101a44 34%, #0d1440 62%, #131a4a 100%);
+    background-color:var(--bg1);
+  }
+  ::selection{background:var(--accent);color:#fff}
+  a{color:inherit;text-decoration:none}
+  .wrap{width:min(1240px,92%);margin:0 auto}
+  h1,h2{font-weight:900;text-transform:uppercase;line-height:1.08;letter-spacing:.01em}
+  h2{font-size:clamp(28px,4vw,46px)}
+  .grad-text{background:linear-gradient(92deg,#7cc0ff,#2E86DE 55%,#8a6bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+  /* ---------- шапка ---------- */
+  .site-header{position:sticky;top:0;z-index:50;transition:background .25s, box-shadow .25s}
+  .site-header.scrolled{background:rgba(10,16,40,.88);backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .header-in{display:flex;align-items:center;gap:26px;padding:16px 0}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;letter-spacing:.01em}
+  .logo svg{flex:0 0 auto}
+  .main-nav{display:flex;gap:26px;margin:0 auto;font-weight:600;font-size:15px}
+  .main-nav a{opacity:.92}
+  .main-nav a:hover{opacity:1;text-decoration:underline}
+  .btn-white{display:inline-flex;align-items:center;gap:9px;background:#fff;color:#141a33;font-weight:700;border-radius:999px;padding:11px 22px;font-size:15px;box-shadow:0 8px 22px rgba(0,0,0,.35);transition:transform .15s, box-shadow .15s}
+  .btn-white:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(0,0,0,.4)}
+  .btn-white.big{padding:17px 34px;font-size:18px}
+  .btn-ghost-l{display:inline-flex;align-items:center;gap:9px;border:1.5px solid rgba(230,241,255,.35);color:var(--text);font-weight:700;border-radius:999px;padding:15px 26px;font-size:16px;transition:background .15s}
+  .btn-ghost-l:hover{background:rgba(230,241,255,.1)}
+
+  /* ---------- герой ---------- */
+  .hero{padding:56px 0 90px;position:relative}
+  .hero-grid{display:grid;grid-template-columns:.92fr 1.25fr;gap:44px;align-items:center}
+  .hero h1{font-size:clamp(38px,5.2vw,68px)}
+  .hero p.lead{margin:22px 0 30px;font-size:19px;color:#cfe0f7;max-width:520px}
+  .hero-btns{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+  .hero-note{margin-top:16px;color:var(--muted);font-size:14px}
+
+  .hero-visual{position:relative}
+  .app-window{background:var(--panel2);border:1px solid rgba(230,241,255,.12);border-radius:14px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+  .app-titlebar{display:flex;align-items:center;gap:7px;padding:9px 12px;background:#0d1526;border-bottom:1px solid rgba(230,241,255,.08);font-size:12px;color:var(--muted)}
+  .tdot{width:11px;height:11px;border-radius:50%}
+  .app-body{display:grid;grid-template-columns:52px 150px 1fr 128px;min-height:340px;font-size:12.5px}
+  .rail{background:#0d1526;padding:10px 0;display:flex;flex-direction:column;align-items:center;gap:10px}
+  .rail .srv{width:38px;height:38px;border-radius:50%;background:var(--panel);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#fff;position:relative}
+  .rail .srv.on{border-radius:14px;background:linear-gradient(135deg,var(--grad2),var(--accent2))}
+  .rail .srv.on::before{content:"";position:absolute;left:-9px;top:50%;transform:translateY(-50%);width:4px;height:22px;border-radius:0 4px 4px 0;background:#fff}
+  .rail .plus{color:#3ba55d;font-size:20px;font-weight:700}
+  .side{background:#131e33;padding:12px 10px;display:flex;flex-direction:column;gap:5px}
+  .side .server-name{font-weight:800;font-size:13.5px;display:flex;justify-content:space-between;padding:2px 4px 10px}
+  .side .cat{color:var(--muted2);font-size:10.5px;font-weight:800;letter-spacing:.04em;padding:8px 4px 3px;text-transform:uppercase}
+  .ch{padding:6px 8px;border-radius:7px;color:#b9cbe4;display:flex;gap:7px;align-items:center}
+  .ch.on{background:rgba(230,241,255,.12);color:#fff;font-weight:700}
+  .side .user-row{margin-top:auto;display:flex;align-items:center;gap:7px;background:#0d1526;border-radius:9px;padding:7px 8px}
+  .chat{padding:14px 14px 10px;display:flex;flex-direction:column;gap:12px;background:#16223a}
+  .msg{display:flex;gap:10px}
+  .msg .body{min-width:0}
+  .msg .who{font-weight:700;font-size:13px}
+  .msg .who .t{color:var(--muted2);font-weight:400;font-size:11px;margin-left:6px}
+  .mention-chip{background:rgba(46,134,222,.35);color:#cfe6ff;border-radius:5px;padding:0 5px;font-weight:700}
+  .poll-card{background:#0d1526;border:1px solid rgba(230,241,255,.1);border-radius:10px;padding:10px 12px;max-width:340px}
+  .poll-card .pq{font-weight:800;margin-bottom:8px}
+  .poll-opt{border:1.5px solid #35507e;border-radius:8px;padding:7px 10px;display:flex;justify-content:space-between;margin-bottom:7px;color:#cfe0f7}
+  .poll-opt.win{border-color:var(--accent2);background:rgba(46,134,222,.18)}
+  .poll-card .pv{color:var(--muted);font-size:11.5px}
+  .reactions{display:flex;gap:6px;margin-top:6px}
+  .rxn{background:#0d1526;border:1px solid #35507e;border-radius:8px;padding:2px 8px;font-size:12px}
+  .chat-input{margin-top:auto;background:#0d1526;border-radius:9px;padding:10px 12px;color:var(--muted2)}
+  .members{background:#131e33;padding:12px 10px}
+  .members .mh{color:var(--muted2);font-size:10.5px;font-weight:800;letter-spacing:.04em;margin-bottom:8px}
+  .mrow{display:flex;gap:8px;align-items:center;padding:4px 2px}
+  .mrow .mn{font-weight:700;font-size:12.5px}
+  .mrow .ms{color:var(--muted2);font-size:11px}
+  .avatar{width:36px;height:36px;border-radius:50%;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:13px;position:relative;background:linear-gradient(135deg,var(--grad2),var(--accent2))}
+  .avatar.sm{width:30px;height:30px;font-size:11px}
+  .avatar.xs{width:26px;height:26px;font-size:10px}
+  .avatar .st{position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;background:#23a55a;border:2.5px solid #131e33}
+  .a1{background:linear-gradient(135deg,#2563EB,#4FA3F7)}.a2{background:linear-gradient(135deg,#7c3aed,#b06bff)}
+  .a3{background:linear-gradient(135deg,#0ea5e9,#22d3ee)}.a4{background:linear-gradient(135deg,#f0598a,#ffa3b8)}
+  .a5{background:linear-gradient(135deg,#10b981,#34d399)}.a6{background:linear-gradient(135deg,#f59e0b,#fbbf24)}
+  .gold{color:var(--gold)}
+
+  .phone-float{position:absolute;right:-14px;bottom:-34px;width:196px;background:#0d1526;border:1px solid rgba(230,241,255,.16);border-radius:16px;padding:10px;box-shadow:0 24px 50px rgba(0,0,0,.55)}
+  .pf-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .pf-tile{height:62px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:#1c2a47}
+  .pf-tile .avatar{width:34px;height:34px}
+  .pf-bar{display:flex;justify-content:center;gap:9px;margin-top:10px}
+  .pf-btn{background:#26365a;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;color:#dbe9ff}
+  .pf-btn.red{background:var(--red);color:#fff}
+  .mascot-hero{position:absolute;left:-26px;bottom:-30px;width:110px;filter:drop-shadow(0 14px 24px rgba(0,0,0,.45))}
+
+  /* ---------- секции ---------- */
+  section.block{padding:96px 0}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+  .block p{margin-top:18px;font-size:18px;color:#c4d8f2;max-width:560px}
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+  .reveal.visible{opacity:1;transform:none}
+
+  /* телефон с эмодзи */
+  .phone-light{background:#f4f6fb;color:#1d2433;border-radius:26px;padding:14px 14px 16px;box-shadow:0 30px 70px rgba(0,0,0,.5);max-width:400px;margin:0 auto;transform:rotate(-2deg)}
+  .phone-light .ph-head{display:flex;align-items:center;gap:8px;font-weight:800;padding:4px 4px 12px;border-bottom:1px solid #e3e8f2}
+  .phone-light .ph-head .search{margin-left:auto;width:30px;height:30px;border-radius:50%;background:#eef2f8;display:flex;align-items:center;justify-content:center;color:#5b6b82}
+  .lm{display:flex;gap:10px;padding:12px 4px 4px}
+  .lm .who{font-weight:800}
+  .lm .who .t{color:#8a97ab;font-weight:500;font-size:11.5px;margin-left:5px}
+  .lm .bubble{font-size:14px;color:#333f55}
+  .lm .stickers{display:flex;gap:8px;margin-top:5px;font-size:26px}
+  .emoji-tabs{display:flex;gap:6px;background:#e8edf5;border-radius:999px;padding:4px;margin-top:14px}
+  .emoji-tabs button{flex:1;border:0;background:transparent;font:inherit;font-weight:700;font-size:13.5px;padding:8px 0;border-radius:999px;cursor:pointer;color:#5b6b82}
+  .emoji-tabs button.active{background:#fff;color:#1d2433;box-shadow:0 2px 8px rgba(30,50,90,.15)}
+  .emoji-search{margin-top:12px;background:#eef2f8;border-radius:10px;padding:9px 12px;color:#8a97ab;font-size:13px}
+  .emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:12px;font-size:24px;text-align:center}
+  .emoji-grid span{cursor:pointer;border-radius:8px;padding:3px 0;transition:background .15s}
+  .emoji-grid span:hover{background:#e8edf5}
+  .phone-panel{display:none}
+  .phone-panel.active{display:block}
+  .rxn-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+  .rxn-chip{background:#eef2f8;border:1.5px solid #d5deee;border-radius:999px;padding:5px 12px;font-size:14px;cursor:pointer;font:inherit}
+  .rxn-chip.on{background:#dbeafe;border-color:var(--accent)}
+  .poll-box{margin-top:12px;border:1.5px solid #d5deee;border-radius:14px;padding:12px}
+  .poll-box .pq{font-weight:800;margin-bottom:9px}
+  .p-opt{border:1.5px solid #d5deee;border-radius:10px;padding:8px 11px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;cursor:pointer;background:#fff;font-size:14px;position:relative;overflow:hidden}
+  .p-opt .fill{position:absolute;inset:0;width:0;background:rgba(46,134,222,.16);transition:width .6s ease}
+  .p-opt span,.p-opt b{position:relative}
+  .p-opt.voted{border-color:var(--accent)}
+  .poll-note{font-size:12.5px;color:#8a97ab;margin-top:4px}
+  .sky-result{display:none;margin-top:9px;background:#eef4ff;border:1px solid #cfe2ff;border-radius:10px;padding:8px 11px;font-size:13px;color:#2456a6}
+  .sky-result.show{display:block}
+
+  /* трансляция */
+  .stream-frame{background:linear-gradient(160deg,#ffb3c9,#ff8fb3 45%,#c66bff);border-radius:26px;padding:14px;box-shadow:0 30px 70px rgba(0,0,0,.5)}
+  .stream-big{height:280px;border-radius:16px;position:relative;overflow:hidden;background:radial-gradient(600px 300px at 30% 20%,#3d5a99,transparent 60%),linear-gradient(140deg,#24365e,#101a33)}
+  .stream-big .face{position:absolute;width:150px;height:150px;border-radius:50%;left:16%;top:52%;transform:translateY(-50%);background:linear-gradient(160deg,#ffd9b8,#f2a988);display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:900;color:#8a4b2a;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+  .name-pill{position:absolute;left:12px;bottom:12px;background:rgba(10,16,36,.72);color:#fff;font-weight:700;font-size:13px;border-radius:8px;padding:5px 11px}
+  .stream-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px}
+  .s-tile{height:120px;border-radius:14px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .s-tile .avatar{width:58px;height:58px;font-size:20px}
+  .s-tile.t1{background:linear-gradient(140deg,#8b3dff,#6d28d9)}
+  .s-tile.t3{background:linear-gradient(140deg,#bcd8ff,#7fb0f5)}
+  .s-tile.t2{background:linear-gradient(150deg,#1d4d33,#67c58a 55%,#0d2b1c)}
+  .live-badge{position:absolute;top:10px;right:10px;background:var(--red);color:#fff;font-size:11px;font-weight:900;letter-spacing:.06em;border-radius:6px;padding:3px 8px}
+  .s-tile .ctrl{position:absolute;left:10px;bottom:10px;color:#fff;display:flex;gap:5px;align-items:center;font-size:13px;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+
+  /* голосовой канал */
+  .voice-card{display:grid;grid-template-columns:230px 1fr;background:#131e33;border:1px solid rgba(230,241,255,.12);border-radius:16px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.5)}
+  .voice-side{background:#0f1930;padding:16px 12px;font-size:13px}
+  .voice-side .vs-name{font-weight:800;font-size:15px;display:flex;justify-content:space-between;padding:2px 6px 14px}
+  .voice-side .cat{color:var(--muted2);font-size:10.5px;font-weight:800;letter-spacing:.04em;padding:10px 6px 4px}
+  .vch{padding:7px 9px;border-radius:8px;color:#b9cbe4;display:flex;align-items:center;gap:8px}
+  .vch.on{background:rgba(230,241,255,.12);color:#fff;font-weight:700}
+  .vuser{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 26px;color:#d7e5f8}
+  .vuser .avatar{width:24px;height:24px;font-size:10px}
+  .voice-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px;background:#16223a}
+  .vt{border-radius:12px;min-height:118px;position:relative;display:flex;align-items:center;justify-content:center}
+  .vt .avatar{width:56px;height:56px;font-size:19px}
+  .vt.v1{background:linear-gradient(140deg,#31456e,#1a2745)}
+  .vt.v2{background:linear-gradient(140deg,#ff7eb0,#ff5c93)}
+  .vt.v3{background:linear-gradient(140deg,#4db6ff,#2E86DE)}
+  .vt.v4{background:linear-gradient(140deg,#69e0c0,#2bb673)}
+  .vt .name-pill{font-size:11.5px;padding:3px 9px;left:9px;bottom:9px}
+
+  /* бегущая строка */
+  .marquee{overflow:hidden;padding:26px 0;border-top:1px solid rgba(230,241,255,.08);border-bottom:1px solid rgba(230,241,255,.08);background:rgba(13,21,50,.55)}
+  .marquee-track{display:flex;gap:44px;width:max-content;animation:mq 26s linear infinite;font-size:clamp(26px,3.4vw,42px);font-weight:900;text-transform:uppercase;white-space:nowrap}
+  .marquee-track .star{color:var(--accent2)}
+  @keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  /* друзья онлайн */
+  .friends-card{position:relative}
+  .friends-list{background:#141d30;border:1px solid rgba(230,241,255,.12);border-radius:16px;padding:18px 16px;box-shadow:0 30px 70px rgba(0,0,0,.5)}
+  .friends-list .fh{font-size:12px;font-weight:800;letter-spacing:.05em;color:#dbe9ff;margin:4px 2px 10px}
+  .friends-list .fh.dim{color:var(--muted2);margin-top:18px}
+  .frow{display:flex;align-items:center;gap:12px;padding:9px 8px;border-radius:10px}
+  .frow:hover{background:rgba(230,241,255,.06)}
+  .frow .avatar{width:42px;height:42px;font-size:15px}
+  .frow .fn{font-weight:700;font-size:16.5px;line-height:1.25}
+  .frow .fs{color:var(--muted);font-size:13px}
+  .frow.off{opacity:.45}
+  .pop-card{position:absolute;right:-16px;bottom:-34px;width:270px;background:#141d30;border:1px solid rgba(230,241,255,.14);border-radius:14px;overflow:hidden;box-shadow:0 26px 60px rgba(0,0,0,.6)}
+  .pop-banner{height:64px;background:linear-gradient(120deg,var(--grad1),var(--accent2))}
+  .pop-body{padding:0 16px 16px}
+  .pop-body .avatar{width:64px;height:64px;font-size:22px;margin-top:-32px;border:6px solid #141d30}
+  .pop-name{font-weight:900;font-size:19px;margin-top:8px}
+  .pop-user{color:var(--muted);font-size:13px}
+  .pop-sec{font-size:11px;font-weight:800;letter-spacing:.05em;color:#dbe9ff;margin:14px 0 7px}
+  .pop-game{display:flex;gap:10px;align-items:center;font-size:13.5px}
+  .pop-btn{margin-top:14px;width:100%;text-align:center;background:var(--accent);color:#fff;font-weight:700;border-radius:9px;padding:10px 0;font-size:14px}
+
+  /* активности */
+  .act-card{background:#141d30;border:1px solid rgba(230,241,255,.12);border-radius:18px;padding:14px;box-shadow:0 30px 70px rgba(0,0,0,.5)}
+  .act-grid{display:grid;grid-template-columns:1fr 1.15fr;grid-template-rows:118px 118px;gap:10px}
+  .act-tile{border-radius:13px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .act-tile.tall{grid-row:span 2;background:linear-gradient(150deg,#31456e,#16223a)}
+  .act-tile.tall .avatar{width:84px;height:84px;font-size:30px}
+  .act-yt{background:#fff;color:#141414;flex-direction:column;gap:4px}
+  .act-yt .yt-logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:19px}
+  .act-yt .yt-sub{color:#5b6b82;font-size:12.5px;font-weight:600}
+  .act-vid{background:linear-gradient(140deg,#3a4f7d,#1a2745)}
+  .act-vid.speaking{box-shadow:inset 0 0 0 3px var(--green)}
+  .act-game{background:linear-gradient(150deg,#7dd069,#3d8b37)}
+  .act-game .gname{position:absolute;left:10px;bottom:10px;background:rgba(10,16,36,.72);color:#fff;font-weight:700;font-size:12.5px;border-radius:8px;padding:4px 10px}
+  .act-share{background:linear-gradient(140deg,#26365a,#16223a)}
+  .act-share .pill{position:absolute;left:14px;bottom:14px;background:#fff;color:#141a33;font-weight:700;font-size:13px;border-radius:999px;padding:7px 14px;display:flex;gap:7px;align-items:center}
+  .act-bar{display:flex;justify-content:center;gap:14px;margin-top:16px}
+  .act-bar .cb{width:48px;height:48px;border-radius:50%;background:#26365a;display:flex;align-items:center;justify-content:center;color:#dbe9ff}
+  .act-bar .cb.red{background:var(--red);color:#fff}
+
+  /* платформы */
+  .platforms{display:grid;grid-template-columns:74px 1fr;gap:18px;align-items:center}
+  .pf-col{display:flex;flex-direction:column;gap:14px}
+  .pf-round{width:66px;height:66px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;background:#26365a;color:#dbe9ff;cursor:pointer;transition:transform .15s, background .15s;font:inherit}
+  .pf-round:hover{transform:scale(1.07)}
+  .pf-round.active{background:linear-gradient(140deg,var(--grad2),var(--accent2));color:#fff;box-shadow:0 12px 26px rgba(37,99,235,.5)}
+  .pf-big{height:330px;border-radius:22px;background:linear-gradient(150deg,var(--grad1),var(--grad2) 60%,#3b82f6);display:flex;align-items:center;justify-content:center;box-shadow:0 30px 70px rgba(0,0,0,.5)}
+  .platform-note{margin-top:14px;color:var(--muted);font-size:15px;text-align:center}
+
+  /* финальный экран */
+  .final{text-align:center;padding:110px 0 0;position:relative}
+  .final h2{font-size:clamp(38px,6vw,76px)}
+  .final p{margin:20px auto 34px;color:#c4d8f2;font-size:18px;max-width:620px}
+  .final .note{margin-top:16px;color:var(--muted);font-size:14px}
+  .characters{display:flex;justify-content:center;align-items:flex-end;gap:8px;margin-top:54px}
+  .characters svg{display:block}
+
+  footer{border-top:1px solid rgba(230,241,255,.1);background:rgba(9,14,34,.75);padding:56px 0 30px;margin-top:0}
+  .foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:36px}
+  .foot-grid .tag{color:var(--muted);margin-top:12px;font-size:14px;max-width:290px}
+  .foot-grid h4{margin-bottom:12px;font-size:14px;text-transform:uppercase;letter-spacing:.05em}
+  .foot-grid a{display:block;color:var(--muted);padding:4px 0;font-size:14.5px}
+  .foot-grid a:hover{color:#fff;text-decoration:underline}
+  .foot-bottom{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid rgba(230,241,255,.08);margin-top:40px;padding-top:20px;color:var(--muted2);font-size:13.5px}
+
+  @media (max-width:1020px){
+    .hero-grid,.split{grid-template-columns:1fr;gap:44px}
+    .hero p.lead,.block p{max-width:none}
+    .phone-float{right:0}
+    .pop-card{right:0;bottom:-48px}
+    .friends-card{margin-bottom:52px}
+    .foot-grid{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:640px){
+    .main-nav{display:none}
+    .app-body{grid-template-columns:48px 1fr}
+    .side,.members{display:none}
+    .voice-card{grid-template-columns:1fr}
+    .voice-side{display:none}
+    .stream-big{height:200px}
+    section.block{padding:64px 0}
+  }
+
+    /* ---------- Боты и API ---------- */
+    .bots-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:22px}
+    .bot-step{background:#1B263B;border:1px solid #2A3F5F;border-radius:16px;padding:20px;text-align:center}
+    .bot-step b{display:grid;place-items:center;width:38px;height:38px;margin:0 auto 10px;border-radius:50%;background:linear-gradient(135deg,#1E3A8A,#2563EB);color:#fff;font-size:18px}
+    .bot-step span{font-weight:700;color:#E6F1FF}
+    .bot-step p{color:#8DA9C4;font-size:14px;margin:6px 0 0}
+    .bots-card{background:#1B263B;border:1px solid #2A3F5F;border-radius:18px;padding:26px;max-width:880px;margin:0 auto}
+    .bots-card .bot-inp{margin-bottom:12px}
+    .bot-inp{width:100%;background:#0D1B2A;border:1px solid #2A3F5F;border-radius:10px;color:#E6F1FF;padding:11px 13px;font-size:15px;font-family:inherit}
+    .bot-inp:focus{outline:none;border-color:#4FA3F7}
+    select.bot-inp{appearance:none}
+    textarea.bot-inp{resize:vertical;font-family:monospace;font-size:13px;word-break:break-all}
+    .bot-btn{background:linear-gradient(135deg,#1E3A8A,#2563EB);color:#fff;border:0;border-radius:10px;padding:11px 18px;font-weight:700;cursor:pointer;font-size:15px;white-space:nowrap;font-family:inherit}
+    .bot-btn:hover{filter:brightness(1.15)}
+    .bot-btn.ghost{background:transparent;border:1px solid #2A3F5F;color:#E6F1FF}
+    .bot-btn.small{padding:6px 12px;font-size:13px}
+    .bot-formrow{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
+    .bot-formrow .bot-inp{flex:1 1 170px;width:auto}
+    .bot-sec-title{font-weight:800;color:#E6F1FF;font-size:18px;margin:22px 0 12px}
+    .bots-card .bot-sec-title:first-child{margin-top:0}
+    .bot-status{min-height:22px;color:#4FA3F7;font-size:14px;margin-top:8px}
+    .bot-status.err{color:#EF4444}
+    .bot-note{color:#8DA9C4;font-size:13px}
+    .bot-list{margin:6px 0 4px}
+    .bot-row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#0D1B2A;border:1px solid #2A3F5F;border-radius:10px;padding:10px 13px;margin-bottom:8px;color:#E6F1FF;font-size:14px;flex-wrap:wrap}
+    .bot-row .muted{color:#8DA9C4;font-size:12px}
+    .bot-row code{color:#8DA9C4;font-size:12px;word-break:break-all}
+    .bot-empty{color:#8DA9C4;font-size:14px;margin:4px 0}
+    .key-once{background:rgba(234,179,8,.10);border:1px solid rgba(234,179,8,.45);border-radius:12px;padding:14px;color:#FDE68A;font-size:14px;margin-bottom:12px}
+    .key-once textarea{margin:10px 0}
+    .bot-userrow{display:flex;justify-content:space-between;align-items:center;color:#E6F1FF;margin-bottom:6px;flex-wrap:wrap;gap:10px}
+    .bot-code{background:#0D1B2A;border:1px solid #2A3F5F;border-radius:12px;padding:16px;overflow:auto;color:#BFE0FF;font-size:13.5px;line-height:1.55;max-height:440px;text-align:left}
+    @media(max-width:640px){.bots-steps{grid-template-columns:1fr}.bots-card{padding:18px}}
+</style>
+</head>
+<body>
+
+<header class="site-header" id="siteHeader">
+  <div class="wrap header-in">
+    <a class="logo" href="#top" aria-label="Skyline — на главную">
+      <svg width="38" height="38" viewBox="0 0 48 48" aria-hidden="true">
+        <defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563EB"/><stop offset="1" stop-color="#4FA3F7"/></linearGradient></defs>
+        <rect x="2" y="2" width="44" height="44" rx="13" fill="url(#lg1)"/>
+        <path d="M8 34 L19 18 L26 28 L31 21 L40 34 Z" fill="#fff"/>
+        <circle cx="34" cy="14" r="3" fill="#fff"/>
+      </svg>
+      Skyline
+    </a>
+    <nav class="main-nav">
+      <a href="#download">Загрузить</a>
+      <a href="#features">Возможности</a>
+      <a href="#calls">Звонки</a>
+      <a href="#friends">Друзья</a>
+      <a href="#bots">Боты и API</a>
+      <a href="#platforms">Платформы</a>
+    </nav>
+    <a class="btn-white" href="#download">Открыть Skyline</a>
+  </div>
+</header>
+
+<!-- ГЕРОЙ -->
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div class="reveal visible">
+      <h1>Чат друзей,<br>где всегда<br><span class="grad-text">весело</span></h1>
+      <p class="lead">Skyline — отличное место, чтобы встретиться с друзьями или создать собственное сообщество. Серверы с каналами, личные сообщения, звонки с видео и демонстрацией экрана — всё в одном приложении.</p>
+      <div class="hero-btns">
+        <a class="btn-white big" href="https://github.com/lkenkmau-ctrl/skyline/releases/latest" target="_blank" rel="noopener">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Загрузить для Windows
+        </a>
+        <a class="btn-ghost-l" href="#features">Смотреть возможности</a>
+      </div>
+      <div class="hero-note">Бесплатно · Windows 10 и 11 · русский интерфейс</div>
+    </div>
+
+    <div class="hero-visual reveal visible">
+      <div class="app-window">
+        <div class="app-titlebar"><span class="tdot" style="background:#f04747"></span><span class="tdot" style="background:#f5c542"></span><span class="tdot" style="background:#23a55a"></span><span style="margin-left:8px">Skyline — #общий</span></div>
+        <div class="app-body">
+          <div class="rail">
+            <div class="srv on">
+              <svg width="22" height="22" viewBox="0 0 48 48"><path d="M9 36 L20 19 L27 29 L32 22 L41 36 Z" fill="#fff"/><circle cx="34" cy="14" r="3" fill="#fff"/></svg>
+            </div>
+            <div class="srv">ТМ</div>
+            <div class="srv plus">+</div>
+            <div class="srv">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9db4d4" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88" fill="#9db4d4"/></svg>
+            </div>
+          </div>
+          <div class="side">
+            <div class="server-name"><span>Команда</span><span style="color:#8DA9C4">▾</span></div>
+            <div class="cat">Текстовые каналы</div>
+            <div class="ch on"># общий</div>
+            <div class="ch"># анонсы</div>
+            <div class="cat">Голосовые каналы</div>
+            <div class="ch">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              Голосовая встреча
+            </div>
+            <div class="cat">Общее</div>
+            <div class="ch"># тест-тестовых</div>
+            <div class="ch"># текстовые-кана...</div>
+            <div class="user-row">
+              <span class="avatar xs a1">Б<span class="st"></span></span>
+              <div style="min-width:0"><div style="font-weight:700;font-size:12px">Бай</div><div style="color:#8DA9C4;font-size:10.5px">В сети</div></div>
+            </div>
+          </div>
+          <div class="chat">
+            <div class="msg">
+              <span class="avatar sm a1">Б</span>
+              <div class="body"><div class="who" style="color:#7cc0ff">Бай<span class="t">Сегодня в 12:39</span></div><span class="mention-chip">@everyone</span></div>
+            </div>
+            <div class="msg">
+              <span class="avatar sm a1">Б</span>
+              <div class="body">
+                <div class="who" style="color:#7cc0ff">Бай<span class="t">Сегодня в 13:24</span></div>
+                <div class="poll-card">
+                  <div class="pq">⚡ тест</div>
+                  <div class="poll-opt win"><span>тест</span><span>100% ✓</span></div>
+                  <div class="poll-opt"><span>еуке</span><span>0%</span></div>
+                  <div class="pv">1 голосов · ваш голос учтён</div>
+                </div>
+              </div>
+            </div>
+            <div class="msg">
+              <span class="avatar sm a3">ТЕ</span>
+              <div class="body">
+                <div class="who" style="color:#ff7eb0">TEST<span class="t">Сегодня в 14:51</span></div>
+                <span class="mention-chip">@baye13232</span> мяу
+                <div class="reactions"><span class="rxn">🔥 2</span><span class="rxn">❤️ 1</span></div>
+              </div>
+            </div>
+            <div class="chat-input">Написать в #общий… (Enter — отправить)</div>
+          </div>
+          <div class="members">
+            <div class="mh">В СЕТИ — 2</div>
+            <div class="mrow"><span class="avatar xs a1">Б<span class="st"></span></span><div><div class="mn"><span class="gold">♛</span> Бай</div><div class="ms">Владелец сервера</div></div></div>
+            <div class="mrow"><span class="avatar xs a3">ТЕ<span class="st"></span></span><div><div class="mn" style="color:#ff7eb0">TEST</div><div class="ms">игрок</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="phone-float">
+        <div class="pf-grid">
+          <div class="pf-tile"><span class="avatar a2">N</span></div>
+          <div class="pf-tile"><span class="avatar a4">О</span></div>
+          <div class="pf-tile"><span class="avatar a5">М</span></div>
+          <div class="pf-tile"><span class="avatar a1">Б</span></div>
+        </div>
+        <div class="pf-bar">
+          <span class="pf-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="1" y="5" width="15" height="14" rx="2"/><polygon points="23 7 16 12 23 17 23 7" fill="currentColor" stroke="none"/></svg></span>
+          <span class="pf-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 13v-4M9.5 11.5 12 9l2.5 2.5"/></svg></span>
+          <span class="pf-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/></svg></span>
+          <span class="pf-btn red"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(135deg)"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+        </div>
+      </div>
+
+      <svg class="mascot-hero" viewBox="0 0 120 150" aria-hidden="true">
+        <line x1="60" y1="16" x2="60" y2="34" stroke="#4FA3F7" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="60" cy="12" r="7" fill="#f5c542"/>
+        <rect x="18" y="34" width="84" height="104" rx="38" fill="#2E86DE"/>
+        <rect x="18" y="34" width="84" height="104" rx="38" fill="url(#lg1)" opacity=".55"/>
+        <circle cx="44" cy="74" r="9" fill="#fff"/><circle cx="76" cy="74" r="9" fill="#fff"/>
+        <circle cx="46" cy="76" r="4.5" fill="#10204a"/><circle cx="78" cy="76" r="4.5" fill="#10204a"/>
+        <path d="M48 100 Q60 110 72 100" stroke="#10204a" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <rect x="34" y="112" width="52" height="18" rx="9" fill="#fff" opacity=".9"/>
+        <path d="M44 121 l6 -5 5 5 6 -5 5 5" stroke="#2563EB" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ЭМОДЗИ / РЕАКЦИИ / ОПРОСЫ -->
+<section class="block" id="features">
+  <div class="wrap split">
+    <div class="reveal">
+      <div class="phone-light">
+        <div class="ph-head">
+          <span>←</span><span style="color:#8a97ab">#</span><span>main-chat</span>
+          <span class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg></span>
+        </div>
+        <div class="lm">
+          <span class="avatar a4">Л</span>
+          <div><div class="who" style="color:#c2187a">Локи<span class="t">Сегодня в 14:12</span></div><div class="bubble">глянь, это эмодзи</div>
+            <div class="stickers"><span>🐱</span><span>🚀</span></div></div>
+        </div>
+        <div class="lm">
+          <span class="avatar a1">С</span>
+          <div><div class="who" style="color:#2563EB">Скай<span class="t">Сегодня в 14:13</span></div><div class="bubble">🔥🔥🔥</div>
+            <div class="rxn-row" style="margin-top:6px">
+              <button class="rxn-chip on" type="button">🔥 3</button>
+              <button class="rxn-chip" type="button">❤️ 1</button>
+              <button class="rxn-chip" type="button">🎮 2</button>
+            </div></div>
+        </div>
+
+        <div class="emoji-tabs" role="tablist">
+          <button type="button" class="active" data-ptab="emoji">Эмодзи</button>
+          <button type="button" data-ptab="reactions">Реакции</button>
+          <button type="button" data-ptab="polls">Опросы</button>
+        </div>
+
+        <div class="phone-panel active" data-panel="emoji">
+          <div class="emoji-search">Найти идеальный эмодзи</div>
+          <div class="emoji-grid"><span>😀</span><span>😂</span><span>🔥</span><span>🎮</span><span>🚀</span><span>❤️</span><span>👍</span><span>🎉</span><span>🍕</span><span>⚡</span><span>🌙</span><span>⭐</span><span>🐱</span><span>🎧</span><span>💙</span><span>🏆</span></div>
+        </div>
+        <div class="phone-panel" data-panel="reactions">
+          <div class="bubble" style="margin-top:12px;font-size:14px;color:#333f55">Нажмите на реакцию под сообщением — она сохранится для всех участников:</div>
+          <div class="rxn-row">
+            <button class="rxn-chip on" type="button">🔥 3</button>
+            <button class="rxn-chip" type="button">❤️ 5</button>
+            <button class="rxn-chip" type="button">👍 2</button>
+            <button class="rxn-chip" type="button">🎮 4</button>
+            <button class="rxn-chip" type="button">🚀 1</button>
+          </div>
+        </div>
+        <div class="phone-panel" data-panel="polls">
+          <div class="poll-box" id="demoPoll">
+            <div class="pq">⚡ Что смотрим сегодня вечером?</div>
+            <div class="p-opt" data-pct="63"><span class="fill"></span><span>🎬 Фильм</span><b>63%</b></div>
+            <div class="p-opt" data-pct="37"><span class="fill"></span><span>🎮 Игры</span><b>37%</b></div>
+            <div class="poll-note">Нажмите вариант, чтобы проголосовать</div>
+            <div class="sky-result" id="skyResult">🤖 <b>Sky</b> подвёл итог: победил вариант «🎬 Фильм»!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal">
+      <h2>Пусть чаты станут ещё веселее</h2>
+      <p>Используйте эмодзи, реакции и опросы — и сделайте чат неповторимым. Голосуйте в опросах с датой окончания: когда время выйдет, бот Sky сам подведёт итог и объявит победителя.</p>
+      <p>Установите свой аватар и статус — пусть все видят вашу индивидуальность. А свои сообщения можно править прямо в чате: стрелка вверх или карандаш при наведении.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ТРАНСЛЯЦИЯ -->
+<section class="block" id="calls">
+  <div class="wrap split">
+    <div class="reveal">
+      <h2>Трансляция с эффектом присутствия</h2>
+      <p>Высокое качество и низкая задержка звонков создают ощущение, будто вы сидите на диване с друзьями — играете, смотрите видео, показываете фотографии или делаете домашнее задание.</p>
+      <p>Звонки в Skyline бесплатные: голос, видео и демонстрация экрана с выбором приложения или окна — без подписок и оплаты за минуты.</p>
+    </div>
+    <div class="reveal">
+      <div class="stream-frame">
+        <div class="stream-big">
+          <div class="face">N</div>
+          <div class="name-pill">Nova</div>
+        </div>
+        <div class="stream-row">
+          <div class="s-tile t1"><span class="avatar a2">Р</span><div class="name-pill">Роза</div></div>
+          <div class="s-tile t2"><div class="live-badge">LIVE</div><div class="ctrl"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M8 21h8"/></svg> Nova</div></div>
+          <div class="s-tile t3"><span class="avatar a5">О</span><div class="name-pill">Олива</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ГОЛОСОВЫЕ КАНАЛЫ -->
+<section class="block">
+  <div class="wrap split">
+    <div class="reveal">
+      <div class="voice-card">
+        <div class="voice-side">
+          <div class="vs-name"><span>Команда</span><span style="color:#8DA9C4">▾</span></div>
+          <div class="cat">Текстовые каналы</div>
+          <div class="vch"># игровой</div>
+          <div class="vch"># общий</div>
+          <div class="cat">Голосовые каналы</div>
+          <div class="vch on">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+            Голосовая встреча
+          </div>
+          <div class="vuser"><span class="avatar a1">М</span> Макс
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#9db4d4" stroke-width="2" style="margin-left:auto"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          </div>
+          <div class="vuser"><span class="avatar a4">С</span> Соня</div>
+          <div class="vuser"><span class="avatar a6">Т</span> Тимер</div>
+          <div class="vuser"><span class="avatar a5">В</span> Влад</div>
+        </div>
+        <div class="voice-tiles">
+          <div class="vt v1"><span class="avatar a1">М</span><div class="name-pill">Макс</div></div>
+          <div class="vt v2"><span class="avatar a2">Л</span><div class="name-pill">Луна</div></div>
+          <div class="vt v3"><span class="avatar a3">П</span><div class="name-pill">Птичка</div></div>
+          <div class="vt v4"><span class="avatar a5">К</span><div class="name-pill">Кирюша</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal">
+      <h2>Забегайте на огонёк без предупреждения</h2>
+      <p>Легко подключайтесь к голосовым каналам и выходите из них без звонка или приглашения — просто нажмите на канал. Голосовой чат будет длиться до, во время и после игровой сессии.</p>
+      <p>Кнопки микрофона и наушников всегда под рукой в нижней панели: одним нажатием можно заглушить себя и звук собеседников.</p>
+    </div>
+  </div>
+</section>
+
+<!-- БЕГУЩАЯ СТРОКА -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track" id="marqueeTrack">
+    <span>Общайтесь</span><span class="star">✦</span><span>Играйте</span><span class="star">✦</span><span>Болтайте</span><span class="star">✦</span><span>Звоните</span><span class="star">✦</span>
+  </div>
+</div>
+
+<!-- ДРУЗЬЯ ОНЛАЙН -->
+<section class="block" id="friends">
+  <div class="wrap split">
+    <div class="reveal">
+      <h2>Посмотрите, кто сейчас в сети и готов пообщаться.</h2>
+      <p>Посмотрите, кто сейчас доступен, играет в игры или просто общается. В Skyline видно статусы друзей, а заявку в друзья можно отправить по имени пользователя — и сразу начать диалог.</p>
+      <p>Нажмите на ник друга — в сервере откроется его мини-профиль, а в личных сообщениях — полный профиль со всеми подробностями.</p>
+    </div>
+    <div class="friends-card reveal">
+      <div class="friends-list">
+        <div class="fh">В СЕТИ — 4</div>
+        <div class="frow"><span class="avatar a4">О<span class="st" style="background:#4FA3F7"></span></span><div><div class="fn">Олива</div><div class="fs">Слушает музыку</div></div></div>
+        <div class="frow"><span class="avatar a6">М<span class="st"></span></span><div><div class="fn">Максим</div><div class="fs">В сети</div></div></div>
+        <div class="frow"><span class="avatar a1">Р<span class="st"></span></span><div><div class="fn">Родя</div><div class="fs">Играет в гонки</div></div></div>
+        <div class="frow"><span class="avatar a3">С<span class="st"></span></span><div><div class="fn">Скай <span class="gold">♛</span></div><div class="fs">Играет в Skyline</div></div></div>
+        <div class="fh dim">НЕ В СЕТИ — 3</div>
+        <div class="frow off"><span class="avatar a2">Р</span><div><div class="fn">Роза</div></div></div>
+        <div class="frow off"><span class="avatar a5">Л</span><div><div class="fn">Луна</div></div></div>
+        <div class="frow off"><span class="avatar a6">К</span><div><div class="fn">Кирюша</div></div></div>
+      </div>
+      <div class="pop-card">
+        <div class="pop-banner"></div>
+        <div class="pop-body">
+          <span class="avatar a3">С</span>
+          <div class="pop-name">Скай</div>
+          <div class="pop-user">@sky</div>
+          <div class="pop-sec">ИГРАЕТ В</div>
+          <div class="pop-game">
+            <svg width="26" height="26" viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="11" fill="url(#lg1)"/><path d="M12 34 L21 21 L27 29 L31 24 L37 34 Z" fill="#fff"/></svg>
+            <div><div style="font-weight:700">Skyline</div><div style="color:#8DA9C4;font-size:12px">07:28 прошло</div></div>
+          </div>
+          <div class="pop-btn">Написать сообщение</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- АКТИВНОСТИ -->
+<section class="block">
+  <div class="wrap split">
+    <div class="reveal">
+      <div class="act-card">
+        <div class="act-grid">
+          <div class="act-tile tall"><span class="avatar a2">N</span><div class="name-pill">Nova</div></div>
+          <div class="act-tile act-yt">
+            <div class="yt-logo"><svg width="30" height="22" viewBox="0 0 30 22"><rect width="30" height="22" rx="5" fill="#f04747"/><path d="M12 6 L21 11 L12 16 Z" fill="#fff"/></svg> Смотреть вместе</div>
+            <div class="yt-sub">Видео для всей компании</div>
+          </div>
+          <div class="act-tile act-vid speaking"><span class="avatar a6">М</span><div class="name-pill">Марк</div></div>
+          <div class="act-tile act-game"><div class="gname">Мини-игры · 1–16</div></div>
+          <div class="act-tile act-share">
+            <span class="avatar a4">Л</span>
+            <div class="pill"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M8 21h8M12 13V8m-2.5 2.5L12 8l2.5 2.5"/></svg> Демонстрация экрана</div>
+          </div>
+        </div>
+        <div class="act-bar">
+          <span class="cb"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 10v2a7 7 0 0 0 11.13 5.17"/><line x1="12" y1="19" x2="12" y2="23"/></svg></span>
+          <span class="cb"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M8 21h8"/></svg></span>
+          <span class="cb"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
+          <span class="cb"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg></span>
+          <span class="cb red"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(135deg)"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+        </div>
+      </div>
+    </div>
+    <div class="reveal">
+      <h2>Всегда есть, чем заняться</h2>
+      <p>Смотрите видео, показывайте экран, запускайте опросы и играйте прямо в групповом чате. Пишите, звоните, общайтесь по видео и делитесь экраном в одном месте.</p>
+      <p>Встроенный бот Sky помогает с опросами и всегда подведёт итог, когда голосование закончится.</p>
+    </div>
+  </div>
+</section>
+
+<!-- БОТЫ И API -->
+<section class="block" id="bots">
+  <div class="wrap">
+    <div class="reveal" style="text-align:center;max-width:780px;margin:0 auto 34px">
+      <h2>Свои боты для Skyline</h2>
+      <p>Войдите под своим аккаунтом Skyline, создайте бота и сгенерируйте API-ключ, добавьте бота на сервер — и запустите его в собственном проекте. Например, бот сразу сможет отвечать на команду <b>/test</b> в чате.</p>
+    </div>
+    <div class="bots-steps reveal">
+      <div class="bot-step"><b>1</b><span>Вход</span><p>Тот же аккаунт, что и в приложении Skyline</p></div>
+      <div class="bot-step"><b>2</b><span>Бот и ключ</span><p>Создайте бота и сгенерируйте секретный API-ключ</p></div>
+      <div class="bot-step"><b>3</b><span>Код и сервер</span><p>Добавьте бота на сервер и вставьте готовый код</p></div>
+    </div>
+
+    <div class="bots-card reveal">
+      <div id="authBox">
+        <div class="bot-sec-title">Вход в аккаунт Skyline</div>
+        <input id="authUsername" class="bot-inp" placeholder="Имя пользователя (только для регистрации)" autocomplete="username">
+        <input id="authEmail" class="bot-inp" type="email" placeholder="Email" autocomplete="email">
+        <input id="authPassword" class="bot-inp" type="password" placeholder="Пароль" autocomplete="current-password">
+        <div class="bot-formrow">
+          <button id="loginBtn" class="bot-btn" type="button">Войти</button>
+          <button id="regBtn" class="bot-btn ghost" type="button">Создать аккаунт</button>
+        </div>
+        <div id="authStatus" class="bot-status"></div>
+        <p class="bot-note">Используется тот же аккаунт, что в приложении. Ключи ботов хранятся в базе только в виде хеша — открытый ключ вы видите один раз при генерации. Для работы раздела к базе Skyline должен быть применён файл <b>bots-api.sql</b> (один раз владельцем проекта в Supabase SQL Editor).</p>
+      </div>
+
+      <div id="dashBox" hidden>
+        <div class="bot-userrow"><span>Вы вошли как <b id="dashUser">…</b></span><button id="logoutBtn" class="bot-btn ghost small" type="button">Выйти</button></div>
+
+        <div class="bot-sec-title">1 · Создать бота</div>
+        <div class="bot-formrow">
+          <input id="botName" class="bot-inp" placeholder="Имя бота, например: Помощник" maxlength="32">
+          <button id="createBotBtn" class="bot-btn" type="button">Создать бота</button>
+        </div>
+        <div id="botsList" class="bot-list"><p class="bot-empty">Ботов пока нет.</p></div>
+
+        <div class="bot-sec-title">2 · Сгенерировать API-ключ</div>
+        <div class="bot-formrow">
+          <select id="keyBotSel" class="bot-inp"></select>
+          <input id="keyName" class="bot-inp" placeholder="Название ключа (необязательно)">
+          <button id="genKeyBtn" class="bot-btn" type="button">Сгенерировать ключ</button>
+        </div>
+        <div id="keyOnce" class="key-once" hidden>
+          <b>Это ваш ключ — сохраните его сейчас!</b> Он показывается только один раз; в базе хранится лишь его хеш.
+          <textarea id="newKeyText" rows="2" readonly></textarea>
+          <button id="copyKeyBtn" class="bot-btn ghost small" type="button">Копировать ключ</button>
+        </div>
+        <div id="keysList" class="bot-list"><p class="bot-empty">Ключей пока нет.</p></div>
+
+        <div class="bot-sec-title">3 · Добавить бота на сервер</div>
+        <div class="bot-formrow">
+          <select id="addBotSel" class="bot-inp"></select>
+          <select id="addServerSel" class="bot-inp"></select>
+          <button id="addBotBtn" class="bot-btn" type="button">Добавить на сервер</button>
+        </div>
+        <div id="addedList" class="bot-list"><p class="bot-empty">Боты пока никуда не добавлены.</p></div>
+
+        <div id="dashStatus" class="bot-status"></div>
+      </div>
+    </div>
+
+    <div class="bots-card reveal" style="margin-top:22px">
+      <div class="bot-sec-title">Код вашего бота · Node.js</div>
+      <p class="bot-note">Вставьте ключ бота, нажмите «Каналы бота», чтобы увидеть каналы серверов, куда он добавлен, и выберите нужный. Код обновится автоматически.</p>
+      <div class="bot-formrow">
+        <input id="codeKey" class="bot-inp" placeholder="API-ключ бота (sky_...)">
+        <input id="codeChannel" class="bot-inp" placeholder="ID канала">
+        <button id="loadChannelsBtn" class="bot-btn ghost" type="button">Каналы бота</button>
+      </div>
+      <div id="channelsList" class="bot-list"></div>
+      <pre id="botCode" class="bot-code">// Бот для Skyline · Node.js
+// Установка:  npm install @supabase/supabase-js
+const { createClient } = require('@supabase/supabase-js');
+
+const SUPABASE_URL = 'https://tvjogbrjzoscdxcwjwxp.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_...'; // публичный ключ приложения
+const API_KEY = 'sky_...';                 // ← сюда ваш ключ бота
+const CHANNEL_ID = '...';                  // ← сюда ID канала
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// Отправка сообщения от имени бота
+async function send(text) {
+  const { error } = await supabase.rpc('sky_bot_send_message', {
+    p_key: API_KEY, p_channel_id: CHANNEL_ID, p_content: text
+  });
+  if (error) console.error('Ошибка бота:', error.message);
+}
+
+// Слушаем канал: отвечаем на команды
+supabase.channel('sky-bot')
+  .on('postgres_changes', {
+      event: 'INSERT', schema: 'public', table: 'messages',
+      filter: 'channel_id=eq.' + CHANNEL_ID
+    }, (payload) => {
+      const m = payload.new;
+      if (m.bot_id) return; // пропускаем собственные сообщения
+      const text = (m.content || '').trim().toLowerCase();
+      if (text === '/test') {
+        send('Тест пройден! Бот на связи ✅');
+      } else if (text.startsWith('/привет')) {
+        send('Привет! Я бот. Напишите /test — проверю, что я работаю.');
+      } else if (text.startsWith('/скажи ')) {
+        send(m.content.trim().slice(6));
+      }
+    })
+  .subscribe();
+
+send('Бот запущен и готов к работе');</pre>
+      <button id="copyCodeBtn" class="bot-btn" type="button">Копировать код</button>
+      <p class="bot-note">Запуск: сохраните код как <b>bot.js</b>, выполните <b>npm install @supabase/supabase-js</b>, затем <b>node bot.js</b>. Бот отвечает на <b>/test</b>, <b>/привет</b> и повторяет текст после <b>/скажи</b>. Свои команды можно дописать в обработчик — отправка выполняется через <b>sky_bot_send_message</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ПЛАТФОРМЫ -->
+<section class="block" id="platforms">
+  <div class="wrap split">
+    <div class="reveal">
+      <h2>Где бы вы ни играли, общайтесь здесь</h2>
+      <p>Сейчас Skyline доступен для Windows — скачайте приложение и заходите общаться. Мобильные версии уже в разработке: ваши серверы, друзья и звонки будут с вами везде.</p>
+    </div>
+    <div class="reveal">
+      <div class="platforms">
+        <div class="pf-col">
+          <a class="pf-round active" href="https://github.com/lkenkmau-ctrl/skyline/releases/latest" target="_blank" rel="noopener" aria-label="Windows — скачать" title="Windows — скачать">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.5 4.4v7.1H3zM12 4.2 21 3v8.5h-9zM3 13h7.5v7.1L3 19zM12 13h9v8l-9-1.2z"/></svg>
+          </a>
+          <button class="pf-round" type="button" data-platform="Linux" aria-label="Linux — скоро" title="Linux — скоро">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+          </button>
+          <button class="pf-round" type="button" data-platform="Android" aria-label="Android — скоро" title="Android — скоро">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="8" width="16" height="11" rx="3"/><circle cx="9" cy="13" r="1.6" fill="#141d30"/><circle cx="15" cy="13" r="1.6" fill="#141d30"/><path d="M7 8l2-4M17 8l-2-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+          <button class="pf-round" type="button" data-platform="iOS" aria-label="iOS — скоро" title="iOS — скоро">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2.5"/><line x1="10.5" y1="18.5" x2="13.5" y2="18.5" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="pf-big">
+          <svg width="150" height="150" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M6 38 L19 17 L27 29 L32 21 L42 38 Z" fill="#fff"/>
+            <circle cx="35" cy="12" r="3.4" fill="#fff"/>
+          </svg>
+        </div>
+      </div>
+      <div class="platform-note" id="platformNote">Windows — доступно сейчас. Остальные платформы скоро.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ФИНАЛ -->
+<section class="final" id="download">
+  <div class="wrap reveal">
+    <h2>Хватит листать.<br>Пора болтать.</h2>
+    <p>Skyline уже ждёт вас и ваших друзей: серверы, звонки, трансляции и уютные чаты — бесплатно и без лишних настроек.</p>
+    <a class="btn-white big" href="https://github.com/lkenkmau-ctrl/skyline/releases/latest" target="_blank" rel="noopener">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Загрузить для Windows
+    </a>
+    <div class="note">Версия 1.6 · бесплатно · русский интерфейс</div>
+  </div>
+  <div class="characters wrap" aria-hidden="true">
+    <svg width="120" height="140" viewBox="0 0 120 140">
+      <rect x="22" y="30" width="76" height="100" rx="34" fill="#b06bff"/>
+      <circle cx="47" cy="66" r="8" fill="#fff"/><circle cx="73" cy="66" r="8" fill="#fff"/>
+      <circle cx="49" cy="68" r="4" fill="#2a1650"/><circle cx="75" cy="68" r="4" fill="#2a1650"/>
+      <path d="M50 90 Q60 98 70 90" stroke="#2a1650" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+      <path d="M38 44 L48 30 L58 42 L68 28 L78 42 L84 46 L84 58 L36 58 Z" fill="#f5c542"/>
+    </svg>
+    <svg width="170" height="185" viewBox="0 0 120 140">
+      <line x1="60" y1="14" x2="60" y2="32" stroke="#4FA3F7" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="60" cy="10" r="7" fill="#23a55a"/>
+      <rect x="14" y="32" width="92" height="108" rx="40" fill="#2E86DE"/>
+      <rect x="14" y="32" width="92" height="108" rx="40" fill="url(#lg1)" opacity=".5"/>
+      <circle cx="43" cy="72" r="9" fill="#fff"/><circle cx="77" cy="72" r="9" fill="#fff"/>
+      <circle cx="45" cy="74" r="4.5" fill="#10204a"/><circle cx="79" cy="74" r="4.5" fill="#10204a"/>
+      <path d="M47 98 Q60 108 73 98" stroke="#10204a" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <rect x="32" y="112" width="56" height="18" rx="9" fill="#fff" opacity=".92"/>
+      <path d="M42 121 l6 -5 5 5 6 -5 5 5" stroke="#2563EB" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M16 78 a44 44 0 0 1 88 0" stroke="#141d30" stroke-width="9" fill="none"/>
+      <rect x="8" y="74" width="16" height="26" rx="8" fill="#141d30"/><rect x="96" y="74" width="16" height="26" rx="8" fill="#141d30"/>
+    </svg>
+    <svg width="120" height="140" viewBox="0 0 120 140">
+      <path d="M60 10 L70 30 L96 34 L78 52 L84 78 L60 66 L36 78 L42 52 L24 34 L50 30 Z" fill="#f5c542"/>
+      <rect x="22" y="52" width="76" height="88" rx="34" fill="#ff7eb0"/>
+      <circle cx="47" cy="88" r="8" fill="#fff"/><circle cx="73" cy="88" r="8" fill="#fff"/>
+      <circle cx="49" cy="90" r="4" fill="#4a1027"/><circle cx="75" cy="90" r="4" fill="#4a1027"/>
+      <ellipse cx="60" cy="108" rx="8" ry="5" fill="#4a1027"/>
+    </svg>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="logo" href="#top">
+          <svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="13" fill="url(#lg1)"/><path d="M8 34 L19 18 L26 28 L31 21 L40 34 Z" fill="#fff"/><circle cx="34" cy="14" r="3" fill="#fff"/></svg>
+          Skyline
+        </a>
+        <div class="tag">Чат друзей, где всегда весело: серверы, звонки, трансляции и уютное общение в одном приложении.</div>
+      </div>
+      <div>
+        <h4>Продукт</h4>
+        <a href="#download">Скачать</a>
+        <a href="#features">Возможности</a>
+        <a href="#calls">Звонки и трансляции</a>
+        <a href="#platforms">Платформы</a>
+      </div>
+      <div>
+        <h4>Сообщество</h4>
+        <a href="https://github.com/lkenkmau-ctrl/skyline" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/lkenkmau-ctrl/skyline/releases" target="_blank" rel="noopener">Релизы</a>
+        <a href="#friends">Друзья</a>
+      </div>
+      <div>
+        <h4>Помощь</h4>
+        <a href="#top">Наверх</a>
+        <a href="#download">Установка</a>
+        <a href="https://github.com/lkenkmau-ctrl/skyline/releases/latest" target="_blank" rel="noopener">Последняя версия</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> Skyline. Все права защищены.</span>
+      <span>Сделано для общения с друзьями</span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+  // Год в подвале
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Тень шапки при прокрутке
+  var header = document.getElementById('siteHeader');
+  addEventListener('scroll', function(){
+    header.classList.toggle('scrolled', scrollY > 10);
+  }, {passive:true});
+
+  // Появление блоков при прокрутке
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting) { en.target.classList.add('visible'); io.unobserve(en.target); }
+    });
+  }, {threshold:.12});
+  document.querySelectorAll('.reveal:not(.visible)').forEach(function(el){ io.observe(el); });
+
+  // Бегущая строка: дублируем содержимое для бесшовной анимации
+  var mq = document.getElementById('marqueeTrack');
+  if (mq) mq.innerHTML += mq.innerHTML;
+
+  // Вкладки в мокапе телефона: Эмодзи / Реакции / Опросы
+  document.querySelectorAll('.emoji-tabs button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.emoji-tabs button').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      document.querySelectorAll('.phone-panel').forEach(function(p){
+        p.classList.toggle('active', p.dataset.panel === btn.dataset.ptab);
+      });
+    });
+  });
+
+  // Реакции: переключение выбора
+  document.querySelectorAll('.rxn-chip').forEach(function(chip){
+    chip.addEventListener('click', function(){ chip.classList.toggle('on'); });
+  });
+
+  // Демо-опрос: голосование с полосками и итогом от бота Sky
+  var poll = document.getElementById('demoPoll');
+  if (poll) {
+    poll.querySelectorAll('.p-opt').forEach(function(opt){
+      opt.addEventListener('click', function(){
+        poll.querySelectorAll('.p-opt').forEach(function(o){
+          o.classList.remove('voted');
+          o.querySelector('.fill').style.width = o.dataset.pct + '%';
+        });
+        opt.classList.add('voted');
+        var note = poll.querySelector('.poll-note');
+        if (note) note.textContent = '1 голосов · ваш голос учтён, можно изменить';
+        var res = document.getElementById('skyResult');
+        if (res) res.classList.add('show');
+      });
+    });
+  }
+
+  // Платформы: подписи для ещё недоступных систем
+  var pnote = document.getElementById('platformNote');
+  document.querySelectorAll('.pf-round[data-platform]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.pf-round').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      if (pnote) pnote.textContent = btn.dataset.platform + ' — скоро. А для Windows уже можно скачать выше.';
+    });
+  });
+
+  // ================= Боты и API: вход, ключи, серверы, код =================
+  (function(){
+    var SB_URL = 'https://tvjogbrjzoscdxcwjwxp.supabase.co';
+    var SB_KEY = 'sb_publishable_rD-AmyircyfNJ2zJflVWQQ_EEQQvKSt';
+    function $(id){ return document.getElementById(id); }
+    function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    function setStatus(id, txt, err){ var el = $(id); if(!el) return; el.textContent = txt || ''; el.className = 'bot-status' + (err ? ' err' : ''); }
+    function fmtDate(t){ if(!t) return '—'; var d = new Date(t); return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}); }
+
+    function botSnippet(key, ch){
+      var lines = [
+        '// Бот для Skyline · Node.js',
+        '// Установка:  npm install @supabase/supabase-js',
+        "const { createClient } = require('@supabase/supabase-js');",
+        '',
+        "const SUPABASE_URL = '" + SB_URL + "';",
+        "const SUPABASE_KEY = 'sb_publishable_...'; // публичный ключ приложения",
+        "const API_KEY = '" + (key || 'sky_...') + "'; // ← сюда ваш ключ бота",
+        "const CHANNEL_ID = '" + (ch || '...') + "'; // ← сюда ID канала",
+        '',
+        'const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);',
+        '',
+        '// Отправка сообщения от имени бота',
+        'async function send(text) {',
+        "  const { error } = await supabase.rpc('sky_bot_send_message', {",
+        '    p_key: API_KEY, p_channel_id: CHANNEL_ID, p_content: text',
+        '  });',
+        "  if (error) console.error('Ошибка бота:', error.message);",
+        '}',
+        '',
+        '// Слушаем канал: отвечаем на команды',
+        "supabase.channel('sky-bot')",
+        "  .on('postgres_changes', {",
+        "      event: 'INSERT', schema: 'public', table: 'messages',",
+        "      filter: 'channel_id=eq.' + CHANNEL_ID",
+        '    }, (payload) => {',
+        '      const m = payload.new;',
+        '      if (m.bot_id) return; // пропускаем собственные сообщения',
+        "      const text = (m.content || '').trim().toLowerCase();",
+        "      if (text === '/test') {",
+        "        send('Тест пройден! Бот на связи ✅');",
+        "      } else if (text.startsWith('/привет')) {",
+        "        send('Привет! Я бот. Напишите /test — проверю, что я работаю.');",
+        "      } else if (text.startsWith('/скажи ')) {",
+        '        send(m.content.trim().slice(6));',
+        '      }',
+        '    })',
+        '  .subscribe();',
+        '',
+        "send('Бот запущен и готов к работе');"
+      ];
+      return lines.join('\n');
+    }
+    function updateBotCode(){
+      var k = (($('codeKey') || {}).value || '').trim();
+      var c = (($('codeChannel') || {}).value || '').trim();
+      var pre = $('botCode'); if(pre) pre.textContent = botSnippet(k, c);
+    }
+    ['codeKey','codeChannel'].forEach(function(id){
+      var el = $(id); if(el) el.addEventListener('input', updateBotCode);
+    });
+    updateBotCode();
+    function copyText(txt, done){
+      function fallback(){
+        var ta = document.createElement('textarea');
+        ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch(e){}
+        ta.remove(); done && done();
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function(){ done && done(); }, fallback);
+      } else fallback();
+    }
+    var cc = $('copyCodeBtn');
+    if(cc) cc.addEventListener('click', function(){ copyText($('botCode').textContent, function(){ setStatus('authStatus','Код скопирован.'); var s2=$('dashStatus'); if(s2) setStatus('dashStatus','Код скопирован.'); }); });
+
+    if (!window.supabase || !window.supabase.createClient) {
+      setStatus('authStatus', 'Не удалось загрузить библиотеку Supabase. Раздел ботов работает при открытом интернете (GitHub Pages).');
+      return;
+    }
+    var sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+    var me = null, myBots = [], myKeys = [], myServers = [], myServerBots = [];
+
+    function botNameById(id){ var b = myBots.find(function(x){ return x.id === id; }); return b ? b.name : 'бот'; }
+    function serverNameById(id){ var s = myServers.find(function(x){ return x.id === id; }); return s ? s.name : 'сервер'; }
+
+    function renderDash(){
+      var keySel = $('keyBotSel'), addBotSel = $('addBotSel'), srvSel = $('addServerSel');
+      var botOpts = myBots.map(function(b){ return '<option value="' + esc(b.id) + '">' + esc(b.name) + '</option>'; }).join('');
+      if(keySel) keySel.innerHTML = botOpts || '<option value="">Сначала создайте бота</option>';
+      if(addBotSel) addBotSel.innerHTML = botOpts || '<option value="">Сначала создайте бота</option>';
+      if(srvSel) srvSel.innerHTML = myServers.map(function(s){ return '<option value="' + esc(s.id) + '">' + esc(s.name) + (s.role && s.role !== 'member' ? ' (' + esc(s.role) + ')' : '') + '</option>'; }).join('') || '<option value="">Нет доступных серверов</option>';
+
+      var bl = $('botsList');
+      if(bl) bl.innerHTML = myBots.length ? myBots.map(function(b){
+        return '<div class="bot-row"><span><b>' + esc(b.name) + '</b> <span class="muted">создан ' + esc(fmtDate(b.created_at)) + '</span></span><button type="button" class="bot-btn ghost small" data-del-bot="' + esc(b.id) + '">Удалить</button></div>';
+      }).join('') : '<p class="bot-empty">Ботов пока нет. Создайте первого выше.</p>';
+
+      var kl = $('keysList');
+      if(kl) kl.innerHTML = myKeys.length ? myKeys.map(function(k){
+        var right = k.revoked_at
+          ? '<span class="muted">отозван ' + esc(fmtDate(k.revoked_at)) + '</span>'
+          : '<button type="button" class="bot-btn ghost small" data-revoke="' + esc(k.id) + '">Отозвать</button>';
+        return '<div class="bot-row"><span><b>' + esc(k.name) + '</b> · ' + esc(botNameById(k.bot_id)) + '<br><code>' + esc(k.key_prefix) + '…</code> <span class="muted">создан ' + esc(fmtDate(k.created_at)) + ' · использовался: ' + esc(k.last_used_at ? fmtDate(k.last_used_at) : 'ещё нет') + '</span></span><span>' + right + '</span></div>';
+      }).join('') : '<p class="bot-empty">Ключей пока нет.</p>';
+
+      var al = $('addedList');
+      if(al) al.innerHTML = myServerBots.length ? myServerBots.map(function(sb2){
+        return '<div class="bot-row"><span><b>' + esc(botNameById(sb2.bot_id)) + '</b> → ' + esc(serverNameById(sb2.server_id)) + ' <span class="muted">добавлен ' + esc(fmtDate(sb2.added_at)) + (sb2.enabled ? '' : ' · выключен') + '</span></span></div>';
+      }).join('') : '<p class="bot-empty">Боты пока никуда не добавлены.</p>';
+    }
+
+    async function loadDash(){
+      if(!me) return;
+      try {
+        var prof = await sb.from('profiles').select('username').eq('id', me.id).single();
+        $('dashUser').textContent = '@' + ((prof.data && prof.data.username) || (me.email || 'пользователь'));
+        var bots = await sb.from('bots').select('*').eq('owner_id', me.id).order('created_at', { ascending: true });
+        myBots = bots.data || [];
+        var keys = await sb.from('api_keys').select('id,bot_id,name,key_prefix,created_at,last_used_at,revoked_at').eq('user_id', me.id).order('created_at', { ascending: false });
+        myKeys = keys.data || [];
+        var mem = await sb.from('server_members').select('server_id,role').eq('user_id', me.id);
+        var ids = (mem.data || []).map(function(r){ return r.server_id; });
+        myServers = [];
+        if(ids.length){
+          var srvs = await sb.from('servers').select('id,name').in('id', ids).order('name');
+          var roleById = {}; (mem.data || []).forEach(function(r){ roleById[r.server_id] = r.role; });
+          myServers = (srvs.data || []).map(function(s){ return { id: s.id, name: s.name, role: roleById[s.id] || 'member' }; });
+        }
+        var sbots = await sb.from('server_bots').select('*').order('added_at', { ascending: false });
+        myServerBots = sbots.data || [];
+        renderDash();
+        if(bots.error || keys.error) setStatus('dashStatus', 'Не удалось загрузить ботов. Возможно, в базу ещё не применён bots-api.sql.', true);
+      } catch(e){ setStatus('dashStatus', 'Ошибка загрузки: ' + e.message, true); }
+    }
+
+    function setAuthUI(){
+      $('authBox').hidden = !!me;
+      $('dashBox').hidden = !me;
+      if(me) loadDash(); else { $('keyOnce').hidden = true; setStatus('dashStatus',''); }
+    }
+
+    $('loginBtn').addEventListener('click', async function(){
+      var email = $('authEmail').value.trim(), pass = $('authPassword').value;
+      if(!email || !pass){ setStatus('authStatus','Введите email и пароль.', true); return; }
+      setStatus('authStatus','Выполняется вход…');
+      var r = await sb.auth.signInWithPassword({ email: email, password: pass });
+      if(r.error){ setStatus('authStatus', 'Ошибка входа: ' + r.error.message, true); return; }
+      setStatus('authStatus','');
+    });
+
+    $('regBtn').addEventListener('click', async function(){
+      var email = $('authEmail').value.trim(), pass = $('authPassword').value, uname = $('authUsername').value.trim();
+      if(!email || !pass || !uname){ setStatus('authStatus','Для регистрации укажите имя пользователя, email и пароль.', true); return; }
+      setStatus('authStatus','Создаём аккаунт…');
+      var r = await sb.auth.signUp({ email: email, password: pass, options: { data: { username: uname, display_name: uname } } });
+      if(r.error){ setStatus('authStatus', 'Ошибка регистрации: ' + r.error.message, true); return; }
+      if(r.data && r.data.session){ setStatus('authStatus','Аккаунт создан, вы вошли.'); }
+      else { setStatus('authStatus','Аккаунт создан. Если включено подтверждение email — проверьте почту и затем войдите.'); }
+    });
+
+    $('logoutBtn').addEventListener('click', async function(){
+      await sb.auth.signOut();
+      setStatus('authStatus','Вы вышли из аккаунта.');
+    });
+
+    $('createBotBtn').addEventListener('click', async function(){
+      var name = $('botName').value.trim();
+      if(!name){ setStatus('dashStatus','Введите имя бота.', true); return; }
+      var r = await sb.from('bots').insert({ owner_id: me.id, name: name }).select('id,name').single();
+      if(r.error){ setStatus('dashStatus','Ошибка: ' + r.error.message, true); return; }
+      $('botName').value = '';
+      setStatus('dashStatus','Бот «' + name + '» создан. Теперь сгенерируйте для него ключ.');
+      await loadDash();
+    });
+
+    async function sha256hex(text){
+      var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map(function(b){ return b.toString(16).padStart(2,'0'); }).join('');
+    }
+    function randomKey(){
+      var arr = new Uint8Array(32); crypto.getRandomValues(arr);
+      var out = '';
+      arr.forEach(function(b){ out += b.toString(36).padStart(2,'0'); });
+      return 'sky_' + out.slice(0, 43);
+    }
+
+    $('genKeyBtn').addEventListener('click', async function(){
+      var botId = $('keyBotSel').value;
+      if(!botId){ setStatus('dashStatus','Сначала создайте бота.', true); return; }
+      if(!crypto.subtle){ setStatus('dashStatus','Генерация ключей доступна только по HTTPS (GitHub Pages).', true); return; }
+      var key = randomKey();
+      var hash = await sha256hex(key);
+      var kname = $('keyName').value.trim() || ('Ключ для ' + botNameById(botId));
+      var r = await sb.from('api_keys').insert({
+        bot_id: botId, user_id: me.id, name: kname,
+        key_prefix: key.slice(0, 12), key_hash: hash
+      }).select('id').single();
+      if(r.error){ setStatus('dashStatus','Ошибка: ' + r.error.message, true); return; }
+      $('newKeyText').value = key;
+      $('keyOnce').hidden = false;
+      $('codeKey').value = key;
+      updateBotCode();
+      setStatus('dashStatus','Ключ создан и подставлен в код ниже. Сохраните его — больше он не покажется.');
+      await loadDash();
+    });
+
+    $('copyKeyBtn').addEventListener('click', function(){
+      copyText($('newKeyText').value, function(){ setStatus('dashStatus','Ключ скопирован.'); });
+    });
+
+    $('addBotBtn').addEventListener('click', async function(){
+      var botId = $('addBotSel').value, srvId = $('addServerSel').value;
+      if(!botId || !srvId){ setStatus('dashStatus','Выберите бота и сервер (нужны права владельца или администратора сервера).', true); return; }
+      var r = await sb.from('server_bots').upsert(
+        { server_id: srvId, bot_id: botId, added_by: me.id },
+        { onConflict: 'server_id,bot_id', ignoreDuplicates: true }
+      );
+      if(r.error){ setStatus('dashStatus','Ошибка: ' + r.error.message, true); return; }
+      setStatus('dashStatus','Бот добавлен на сервер «' + serverNameById(srvId) + '». Теперь он может писать в каналы этого сервера по своему ключу.');
+      await loadDash();
+    });
+
+    $('botsList').addEventListener('click', async function(e){
+      var btn = e.target.closest('[data-del-bot]'); if(!btn) return;
+      if(!confirm('Удалить бота? Его ключи и подключения к серверам будут удалены.')) return;
+      var r = await sb.from('bots').delete().eq('id', btn.dataset.delBot);
+      if(r.error){ setStatus('dashStatus','Ошибка: ' + r.error.message, true); return; }
+      setStatus('dashStatus','Бот удалён.');
+      await loadDash();
+    });
+
+    $('keysList').addEventListener('click', async function(e){
+      var btn = e.target.closest('[data-revoke]'); if(!btn) return;
+      if(!confirm('Отозвать ключ? Код бота с этим ключом перестанет работать.')) return;
+      var r = await sb.from('api_keys').update({ revoked_at: new Date().toISOString() }).eq('id', btn.dataset.revoke);
+      if(r.error){ setStatus('dashStatus','Ошибка: ' + r.error.message, true); return; }
+      setStatus('dashStatus','Ключ отозван.');
+      await loadDash();
+    });
+
+    $('loadChannelsBtn').addEventListener('click', async function(){
+      var key = $('codeKey').value.trim();
+      var list = $('channelsList');
+      if(!key){ list.innerHTML = '<p class="bot-empty">Вставьте ключ бота выше.</p>'; return; }
+      list.innerHTML = '<p class="bot-empty">Загружаем каналы…</p>';
+      var r = await sb.rpc('sky_bot_channels', { p_key: key });
+      if(r.error){ list.innerHTML = '<p class="bot-empty">Ошибка: ' + esc(r.error.message) + '. Проверьте ключ и что бот добавлен на сервер.</p>'; return; }
+      var rows = r.data || [];
+      list.innerHTML = rows.length ? rows.map(function(c){
+        return '<div class="bot-row"><span><b>' + esc(c.server_name) + '</b> · #' + esc(c.channel_name) + '<br><code>' + esc(c.channel_id) + '</code></span><button type="button" class="bot-btn ghost small" data-ch="' + esc(c.channel_id) + '">Вставить ID</button></div>';
+      }).join('') : '<p class="bot-empty">У этого бота пока нет каналов: добавьте его на сервер выше.</p>';
+    });
+
+    $('channelsList').addEventListener('click', function(e){
+      var btn = e.target.closest('[data-ch]'); if(!btn) return;
+      $('codeChannel').value = btn.dataset.ch;
+      updateBotCode();
+      setStatus('authStatus','ID канала вставлен в код.');
+    });
+
+    sb.auth.getSession().then(function(r){
+      me = (r.data && r.data.session) ? r.data.session.user : null;
+      setAuthUI();
+    });
+    sb.auth.onAuthStateChange(function(ev, session){
+      me = session ? session.user : null;
+      setAuthUI();
+    });
+  })();
+</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a71146d67e243cc9',t:'MTc5ODQ2ODM3MA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a71146d67e243cc9',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
